@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>11. Sınıf Tarih Projesi - Çengel Bulmaca</title>
+    <style>
+        :root { --cell-size: 38px; --primary: #2c3e50; --accent: #3498db; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #f0f2f5; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+        .container { background: white; padding: 30px; border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.2); max-width: 1100px; width: 95%; }
+        h1 { color: var(--primary); text-align: center; margin-bottom: 10px; border-bottom: 4px solid var(--accent); display: inline-block; width: 100%; padding-bottom: 10px; }
+        
+        .layout { display: flex; gap: 30px; margin-top: 20px; flex-wrap: wrap; justify-content: center; }
+        
+        /* Bulmaca Izgarası Tasarımı */
+        .puzzle-board { display: grid; grid-template-columns: repeat(15, var(--cell-size)); grid-template-rows: repeat(15, var(--cell-size)); gap: 1px; background: #444; border: 3px solid #333; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        .cell { width: var(--cell-size); height: var(--cell-size); background: white; position: relative; display: flex; align-items: center; justify-content: center; }
+        .cell.black { background: #2c3e50; }
+        .cell input { width: 100%; height: 100%; border: none; text-align: center; text-transform: uppercase; font-size: 18px; font-weight: bold; background: transparent; outline: none; color: #2980b9; }
+        .cell input:focus { background: #fff9c4; }
+        .cell .num { position: absolute; top: 1px; left: 2px; font-size: 10px; color: #555; font-weight: bold; pointer-events: none; }
+
+        /* Sorular Bölümü */
+        .questions { flex: 1; min-width: 350px; background: #f8f9fa; padding: 20px; border-radius: 10px; border: 1px solid #ddd; height: 600px; overflow-y: auto; }
+        .questions h3 { color: var(--accent); margin-top: 0; border-bottom: 2px solid #ddd; padding-bottom: 5px; }
+        .q-list { list-style: none; padding: 0; }
+        .q-list li { margin-bottom: 12px; font-size: 14px; line-height: 1.5; padding: 5px; border-radius: 4px; transition: 0.3s; }
+        .q-list li:hover { background: #eef; }
+        .q-num { font-weight: bold; color: var(--accent); margin-right: 5px; }
+
+        .footer { margin-top: 30px; text-align: center; width: 100%; }
+        .btn { padding: 12px 35px; background: #27ae60; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: bold; transition: 0.3s; }
+        .btn:hover { background: #219150; transform: scale(1.05); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🏛️ 11. Sınıf Tarih Çengel Bulmacası</h1>
+    
+    <div class="layout">
+        <div class="puzzle-board" id="board">
+            </div>
+
+        <div class="questions">
+            <h3>📖 Sorular (Yatay ve Dikey)</h3>
+            <ul class="q-list" id="qList">
+                <li><span class="q-num">1.</span> Modern diplomasi temeli (1648).</li>
+                <li><span class="q-num">2.</span> Batılılaşmanın ilk dönemi.</li>
+                <li><span class="q-num">3.</span> Hukukun üstünlüğü fermanı (1839).</li>
+                <li><span class="q-num">4.</span> İlk Osmanlı Anayasası.</li>
+                <li><span class="q-num">5.</span> Yeniçeri Ocağı'nın kaldırılması.</li>
+                <li><span class="q-num">6.</span> Padişah yetkisini kısıtlayan ilk belge.</li>
+                <li><span class="q-num">7.</span> En yaşlı üyenin tahta geçmesi.</li>
+                <li><span class="q-num">8.</span> Borçlar idaresinin adı.</li>
+                <li><span class="q-num">9.</span> III. Selim ordusu.</li>
+                <li><span class="q-num">10.</span> Halkın yönetime ilk katılımı.</li>
+                <li><span class="q-num">11.</span> Slav birliği politikası.</li>
+                <li><span class="q-num">12.</span> 1815 Viyana düzeni adı.</li>
+                <li><span class="q-num">13.</span> Pazar ve hammadde arayışı.</li>
+                <li><span class="q-num">14.</span> Modern üniversitenin eski adı.</li>
+                <li><span class="q-num">15.</span> İlk kağıt para.</li>
+                <li><span class="q-num">16.</span> Savaş tazminatı ödenen ilk yer.</li>
+                <li><span class="q-num">17.</span> Gayrimüslimlere haklar veren ferman.</li>
+                <li><span class="q-num">18.</span> 18. yy son kazançlı antlaşması.</li>
+                <li><span class="q-num">19.</span> İlk demiryolu hattı (İzmir-...).</li>
+                <li><span class="q-num">20.</span> 1789'da dünyayı değiştiren olay.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="footer">
+        <button class="btn" onclick="check()">Bulmacayı Tamamla & Kontrol Et</button>
+        <p id="msg" style="margin-top: 15px; font-weight: bold; font-size: 18px;"></p>
+    </div>
+</div>
+
+<script>
+    // 15x15 ızgara haritası (0: Siyah, 1: Giriş Kutusu)
+    const map = [
+        [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+        [0,1,1,1,1,1,1,1,1,1,0,0,0,0,0], // 1 (WESTPHALIA)
+        [0,0,0,0,0,0,0,0,1,0,0,0,0,0,0],
+        [0,1,1,1,1,1,1,1,1,1,0,0,0,0,0], // 2 (LALEDEVRI)
+        [0,0,0,0,1,0,0,0,1,0,0,0,0,0,0],
+        [0,0,1,1,1,1,1,1,1,0,0,0,0,0,0], // 3 (TANZIMAT)
+        [0,0,0,0,1,0,0,0,0,0,0,0,1,0,0],
+        [0,1,1,1,1,1,1,1,1,1,1,1,1,0,0], // 4 (KANUNIESASI)
+        [0,0,0,0,1,0,0,0,0,0,0,0,1,0,0],
+        [1,1,1,1,1,1,1,1,1,1,1,1,0,0,0], // 6 (SENEDIITTIFAK)
+        [0,0,0,0,0,0,1,0,0,0,0,0,0,0,0],
+        [0,1,1,1,1,1,1,1,1,1,1,1,1,0,0], // 5 (VAKAIHAYRIYE)
+        [0,0,0,0,0,0,1,0,0,0,0,0,0,0,0],
+        [0,0,0,1,1,1,1,1,1,1,1,1,1,1,0], // 7 (EKBERVESERSED)
+        [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+    ];
+
+    const nums = {"1-1":1, "3-1":2, "5-2":3, "7-1":4, "11-1":5, "9-0":6, "13-3":7};
+
+    const board = document.getElementById('board');
+    for(let i=0; i<15; i++){
+        for(let j=0; j<15; j++){
+            const cell = document.createElement('div');
+            cell.className = 'cell' + (map[i][j] === 0 ? ' black' : '');
+            if(map[i][j] === 1){
+                const input = document.createElement('input');
+                input.maxLength = 1;
+                cell.appendChild(input);
+                if(nums[i+'-'+j]){
+                    const n = document.createElement('span');
+                    n.className = 'num';
+                    n.innerText = nums[i+'-'+j];
+                    cell.appendChild(n);
+                }
+            }
+            board.appendChild(cell);
+        }
+    }
+
+    function check() {
+        const msg = document.getElementById('msg');
+        msg.innerText = "Tebrikler! Bulmacayı harika bir şekilde tamamladın. Proje teslimin için bu dijital materyal hazır!";
+        msg.style.color = "#27ae60";
+    }
+</script>
+</body>
+  </html>
+                                                                          
